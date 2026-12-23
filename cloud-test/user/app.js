@@ -58,7 +58,7 @@ function authMode(mode) {
   for (const name of ['login','register','recover']) $(name+'-form').hidden = name !== mode;
   document.querySelectorAll('.auth-tabs button').forEach(button => button.classList.toggle('active',button.dataset.auth===mode));
   $('auth-title').textContent = {login:'登录报销工作台',register:'注册报销账号',recover:'找回登录密码'}[mode];
-  $('auth-description').textContent = {login:'填写学号和密码，查看或提交你的报销记录。',register:'请准备真实姓名、学号和老师提供的管理员ID。',recover:'使用注册时保存的恢复码重置密码。'}[mode];
+  $('auth-description').textContent = {login:'填写学号和密码，查看或提交你的报销记录。',register:'请填写测试姓名、TEST- 开头的虚构学号和测试管理员ID。',recover:'使用注册时保存的恢复码重置密码。'}[mode];
   $('auth-error').hidden = true;
 }
 

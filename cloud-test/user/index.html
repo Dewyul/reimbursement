@@ -21,7 +21,7 @@
         <button type="submit" class="primary">登录</button><button type="button" class="text-button" data-auth="recover">忘记密码？</button>
       </form>
       <form id="register-form" class="form-stack" hidden>
-        <label>姓名<input name="name" required maxlength="40" autocomplete="name" placeholder="请输入真实姓名"></label>
+        <label>姓名<input name="name" required maxlength="40" autocomplete="name" placeholder="例如 测试同学"></label>
         <label>学号<input name="student_id" required maxlength="40" autocomplete="username" placeholder="例如 TEST-001"></label>
         <label>管理员ID<input name="admin_code" required minlength="8" maxlength="20" placeholder="老师提供的8位ID" autocomplete="off"></label>
         <label>登录密码<input name="password" type="password" minlength="10" maxlength="128" required autocomplete="new-password" placeholder="至少10个字符"></label>
@@ -35,7 +35,7 @@
         <button type="submit" class="primary">重置密码</button><button type="button" class="text-button" data-auth="login">返回登录</button>
       </form>
       <p id="auth-error" class="error" role="alert" hidden></p>
-      <div class="auth-footer">老师请访问 <a href="/admin">管理端</a></div>
+      <div class="auth-footer">老师请访问 <a href="../admin/">管理端</a></div>
     </div>
   </section>
   <div id="workspace" hidden>
