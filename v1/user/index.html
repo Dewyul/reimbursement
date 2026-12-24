@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow">
+  <title>课题组报销管理系统 · 用户端</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="cloud-test-banner">V1.0 · 浏览器端加密 · 刷新需重新登录</div>
+  <section id="auth" class="auth-shell">
+    <div class="auth-card">
+      <div class="brand"><span class="logo">报</span><div><strong>课题组报销管理系统</strong><small>用户工作台</small></div></div>
+      <h1 id="auth-title">登录报销工作台</h1>
+      <p class="muted" id="auth-description">填写学号和密码，查看或提交你的报销记录。</p>
+      <div class="auth-tabs"><button type="button" data-auth="login" class="active">登录</button><button type="button" data-auth="register">注册账号</button></div>
+      <form id="login-form" class="form-stack">
+        <label>学号<input name="student_id" required maxlength="40" autocomplete="username" placeholder="请输入学号"></label>
+        <label>密码<input name="password" type="password" required maxlength="128" autocomplete="current-password" placeholder="请输入密码"></label>
+        <button type="submit" class="primary">登录</button><button type="button" class="text-button" data-auth="recover">忘记密码？</button>
+      </form>
+      <form id="register-form" class="form-stack" hidden>
+        <label>姓名<input name="name" required maxlength="40" autocomplete="name" placeholder="请输入姓名"></label>
+        <label>学号<input name="student_id" required maxlength="40" autocomplete="username" placeholder="请输入学号"></label>
+        <label>管理员ID<input name="admin_code" required minlength="8" maxlength="20" placeholder="老师提供的8位ID" autocomplete="off"></label>
+        <label>登录密码<input name="password" type="password" minlength="10" maxlength="128" required autocomplete="new-password" placeholder="至少10个字符"></label>
+        <label>确认密码<input name="confirm" type="password" minlength="10" maxlength="128" required autocomplete="new-password" placeholder="再次输入密码"></label>
+        <details><summary>查看资料使用和删除说明</summary><p>报销资料用于课题组审核和归档，本人、对应老师和总管理员可查看。姓名、学号原文、金额、用途、审核意见和附件在浏览器加密。新加坡 Supabase 保存密文、学号匹配摘要、月份、类别、金额区间、附件大小、绑定关系和状态等。可预测的学号可能被猜出。请遮挡无关的付款信息。删除后系统内无法恢复，已导出的副本由老师管理。如有疑问请联系负责老师。</p></details>
+<label><input style="width:auto" type="checkbox" required> 我已了解资料用途、境外存储及删除规则，同意提交。</label><button type="submit" class="primary">确认管理员并注册</button>
+      </form>
+      <form id="recover-form" class="form-stack" hidden>
+        <label>学号<input name="student_id" required maxlength="40" autocomplete="username"></label>
+        <label>恢复码<input name="recovery_code" required maxlength="128" autocomplete="off" placeholder="注册时保存的恢复码"></label>
+        <label>新密码<input name="password" type="password" required minlength="10" maxlength="128" autocomplete="new-password"></label>
+        <button type="submit" class="primary">重置密码</button><button type="button" class="text-button" data-auth="login">返回登录</button>
+      </form>
+      <p id="auth-error" class="error" role="alert" hidden></p>
+      <div class="auth-footer">老师请访问 <a href="../admin/">管理端</a></div>
+    </div>
+  </section>
+  <div id="workspace" hidden>
+    <header class="topbar"><div class="brand"><span class="logo">报</span><div><strong>课题组报销管理系统</strong><small id="account-name"></small></div></div><button class="text-button" id="logout">退出登录</button></header>
+    <nav class="navigation" aria-label="报销导航"><button class="active" data-page="home">首页</button><button data-page="apply">新建报销</button><button data-page="history">我的报销</button><button data-page="notices">消息<span id="badge" hidden></span></button><button data-page="profile">我的信息</button></nav>
+    <main class="content">
+      <section id="page-home" class="page">
+        <div class="page-heading"><div><p class="muted">我的报销工作台</p><h1 id="greeting">你好</h1><p class="muted">提交报销材料，查看审核及报销进度。</p></div><button class="secondary" id="refresh">刷新</button></div>
+        <div class="hero"><div><p>当前开放批次</p><h2 id="home-batch">暂无开放月份</h2><p id="home-admin"></p></div><button data-page="apply" class="hero-button">＋ 新建报销</button></div>
+        <div id="home-metrics" class="metrics"></div>
+        <div class="warning-box">请尽量确保商品单价不超过1000元，截图需清楚展示实际消费明细。</div>
+        <div class="card"><h2>材料要求</h2><div id="rules"></div></div>
+      </section>
+      <section id="page-apply" class="page" hidden>
+        <div class="page-heading"><div><h1 id="apply-title">填写报销信息</h1><p id="apply-description" class="muted">请按单笔交易分别填写，可一次提交多笔。</p></div></div>
+        <div class="card"><div class="row"><div><strong id="apply-person"></strong><p class="muted" id="apply-student"></p></div><button class="secondary" data-page="profile">个人信息</button></div><hr><div class="row"><div><p class="muted">报销将提交给</p><strong id="apply-admin"></strong><p id="apply-admin-code" class="muted"></p></div><button id="change-admin" class="secondary" data-page="profile">更换管理员</button></div><label class="field"><span>报销月份 <span class="required">*</span></span><select id="apply-batch"></select></label></div>
+        <div class="warning-box">请尽量确保商品单价不超过1000元。金额正好200元时请选择“否”。</div>
+        <div id="apply-review-note" class="error" hidden></div>
+        <form id="apply-form"><div id="drafts"></div><button id="add-draft" type="button" class="secondary full">＋ 添加一笔报销</button><div class="card submit-bar"><div><p id="total-count" class="muted"></p><strong id="total-amount">¥0.00</strong></div><button class="primary" id="submit-records" type="submit">提交审核</button></div></form>
+      </section>
+      <section id="page-history" class="page" hidden>
+        <div class="page-heading"><div><h1>我的报销</h1><p class="muted">查看各老师的审核与登记状态。</p></div><button class="primary" data-page="apply">＋ 新建</button></div>
+        <div class="card filter-grid"><label>报销月份<select id="filter-month"></select></label><label>归属管理员<select id="filter-admin"></select></label><label>状态<select id="filter-status"><option value="">全部状态</option><option value="pending">待审核</option><option value="approved">审核通过</option><option value="returned">退回补充</option><option value="unpaid">未报销</option><option value="paid">已报销</option></select></label></div>
+        <div id="history-list"></div>
+      </section>
+      <section id="page-notices" class="page" hidden>
+        <div class="page-heading"><div><h1>审核消息</h1><p id="notice-summary" class="muted"></p></div><button id="read-all" class="secondary">全部已读</button></div><div id="notice-list"></div>
+      </section>
+      <section id="page-profile" class="page" hidden>
+        <div class="page-heading"><div><h1>个人信息</h1><p class="muted">填写一次，后续报销会自动带入。</p></div></div>
+        <div class="card"><h2>姓名和学号</h2><form id="profile-form" class="form-stack"><label>姓名<input name="name" required maxlength="40"></label><label>学号<input name="student_id" required maxlength="40"></label><p class="muted">修改学号后，下次登录请使用新学号。</p><label>修改学号时请验证密码<input type="password" name="current_password" autocomplete="current-password"></label><button type="submit" class="primary">保存个人信息</button></form></div>
+        <div class="card"><h2>绑定管理员</h2><div class="bound-admin"><p class="muted">当前归属管理员</p><strong id="profile-admin"></strong><p id="profile-admin-code" class="muted"></p></div><form id="bind-form" class="form-stack"><label>更换管理员ID<input name="admin_code" required minlength="8" maxlength="20" placeholder="输入老师提供的ID"></label><p class="muted">更换之后，新报销将发给新的管理员，历史记录仍归原管理员。</p><button type="submit" class="secondary">确认更换管理员</button></form></div>
+      </section>
+    </main>
+  </div>
+  <dialog id="record-dialog"><div class="dialog-head"><h2>报销详情</h2><button class="icon-button" data-close="record-dialog" aria-label="关闭详情">×</button></div><div id="record-detail" class="dialog-body"></div></dialog>
+  <dialog id="preview-dialog"><div class="dialog-head"><h2 id="preview-title">材料预览</h2><button class="icon-button" data-close="preview-dialog" aria-label="关闭预览">×</button></div><div id="preview-content" class="preview-content"></div><div class="dialog-actions"><button id="download-file" class="primary">下载材料</button></div></dialog>
+  <dialog id="confirm-dialog"><div class="dialog-head"><h2>请确认管理员</h2><button class="icon-button" id="cancel-confirm" aria-label="取消">×</button></div><div class="dialog-body"><p class="muted">新报销将发送给以下管理员，请务必核对。</p><div class="bound-admin"><strong id="confirm-admin-name"></strong><p id="confirm-admin-id" class="muted"></p></div><button id="confirm-binding" class="primary full">确认</button></div></dialog>
+  <dialog id="recovery-dialog"><div class="dialog-head"><h2>请保存恢复码</h2><button class="icon-button" data-close="recovery-dialog" aria-label="关闭">×</button></div><div class="dialog-body"><p>如果忘记密码，需要使用此恢复码重新设置。请保存在安全的位置。</p><input id="recovery-code" readonly aria-label="恢复码"><div class="button-row"><button id="copy-recovery" class="secondary">复制恢复码</button><button data-close="recovery-dialog" class="primary">我已保存</button></div></div></dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script src="../config.js" defer></script>
+  <script src="../vault.js" defer></script><script src="../client.js" defer></script><script src="../browser.js" defer></script><script src="app.js" defer></script>
+</body>
+</html>

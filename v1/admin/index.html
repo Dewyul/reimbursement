@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>课题组报销管理系统 · 管理端</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="cloud-test-banner">导出 ZIP 内含明文，请妥善保存 · V1.0 · 浏览器端加密 · 刷新需重新登录</div>
+  <section id="login" class="login-page">
+    <div class="login-card">
+      <div class="logo">报</div>
+      <p class="eyebrow">REIMBURSEMENT</p>
+      <h1>课题组报销管理系统 · 管理端</h1>
+      <p class="muted">登录后管理课题组报销管理系统、审核材料和报销记录。</p>
+      <form id="login-form">
+        <label>管理员账号<input id="username" autocomplete="username" required placeholder="请输入账号"></label>
+        <label>登录密码<input id="password" type="password" autocomplete="current-password" required placeholder="请输入密码"></label>
+        <button class="primary" type="submit">登录管理台</button>
+        <p id="login-error" class="error" role="alert"></p>
+      </form><details><summary>总管理员忘记密码</summary>
+        <div id="owner-recovery"><div id="offline-fields"><label>离线恢复文件（重置密码时必需）<input id="offline-file" type="file" accept=".json"></label>
+        <label>恢复文件口令<input id="offline-pass" type="password" autocomplete="off"></label></div>
+        <label>新密码<input id="owner-new" type="password" autocomplete="new-password"></label>
+        <label>确认新密码<input id="owner-repeat" type="password" autocomplete="new-password"></label>
+        <button type="button" id="reset-owner" class="secondary">恢复总管理员账号</button></div></details>
+    </div>
+  </section>
+  <div id="dashboard" class="dashboard" hidden>
+    <aside class="sidebar">
+      <div class="brand"><span class="logo">报</span><div><strong>课题组报销管理系统 · 管理端</strong><small>Reimbursement</small></div></div>
+      <nav aria-label="管理导航">
+        <button id="nav-records" class="nav active"><span>▤</span> 报销记录</button>
+        <button id="nav-batches" class="nav"><span>▦</span> 月度批次</button>
+        <button id="nav-accounts" class="nav" hidden><span>♙</span> 管理员管理</button>
+      </nav>
+      <div class="aside-bottom"><span class="avatar">管</span><div class="account-identity"><strong id="sidebar-admin-name">管理员</strong><small id="sidebar-admin-role">管理工作空间</small></div><button id="logout" class="icon-button" title="退出登录">退出</button></div>
+    </aside>
+    <main>
+      <div class="topline"><span>报销管理 / <span id="breadcrumb">报销记录</span></span><span id="date-label"></span></div>
+      <div class="identity-banner panel"><div><span class="muted">我的管理员ID</span><div class="binding-id" id="my-code"></div><span class="muted">将这个 ID 发给学生，他们即可绑定你的报销工作空间。</span></div><div class="identity-actions"><button id="copy-my-code" class="secondary">复制 ID</button><button id="edit-my-name" class="plain">修改名称</button></div></div>
+      <section id="records-page">
+        <header class="page-header"><div><h1>报销记录</h1><p class="muted">按月份查看申请、审核凭证和登记报销状态。</p></div><button id="backup-open" class="secondary">加密备份</button><button id="export" class="primary">↓　导出当前结果</button></header>
+        <div class="metrics" id="metrics"></div>
+        <div class="panel">
+          <div class="panel-heading"><h2>报销明细</h2><span class="muted" id="storage"></span> <span id="result-count" class="muted"></span></div>
+          <form id="filters" class="filters">
+            <label id="admin-filter-label" hidden>归属管理员<select id="admin-filter" name="admin_id"></select></label>
+            <label>报销月份<select id="batch-filter" name="batch"></select></label>
+            <label>报销类型<select id="category-filter" name="category"></select></label>
+            <label>审核状态<select name="status"><option value="">全部审核状态</option><option value="pending">待审核</option><option value="approved">审核通过</option><option value="returned">退回补充</option></select></label>
+            <label>报销状态<select name="paid"><option value="">全部报销状态</option><option value="0">未报销</option><option value="1">已报销</option></select></label>
+            <label class="search-field">搜索<input name="search" placeholder="姓名、学号或用途"></label>
+            <button type="submit" class="secondary">查询</button>
+            <button id="reset-filters" type="button" class="plain">重置</button>
+          </form>
+          <div class="table-wrap">
+            <table><thead><tr><th>报销人</th><th>归属管理员</th><th>月份 / 类型</th><th>报销用途</th><th>金额</th><th>凭证</th><th>审核状态</th><th>报销状态</th><th>操作</th></tr></thead><tbody id="records-body"></tbody></table>
+          </div>
+          <div id="empty" class="empty" hidden><div>▤</div><h3>暂无报销记录</h3><p>提交的报销申请将在这里显示。</p></div>
+        </div>
+      </section>
+      <section id="batches-page" hidden>
+        <header class="page-header"><div><h1>我的月度批次</h1><p class="muted">创建供绑定到你的用户提交的月份，随时关闭或重新开放。</p></div></header>
+        <div class="panel batch-create"><h2>新建报销批次</h2><form id="batch-form"><label>报销月份<input type="month" id="new-month" required></label><button type="submit" class="primary">创建批次</button></form></div>
+        <div id="batch-list" class="batch-list"></div>
+      </section>
+      <section id="accounts-page" hidden>
+        <header class="page-header"><div><h1>管理员管理</h1><p class="muted">为老师创建独立账号和管理员 ID，管理各自的报销记录。</p></div></header>
+        <div class="panel batch-create"><h2>新建老师账号</h2><form id="account-form" class="account-form"><label>老师姓名或名称<input id="new-admin-name" required maxlength="40" placeholder="例如 李老师"></label><label>登录账号<input id="new-admin-username" required minlength="3" maxlength="40" pattern="[A-Za-z0-9_.\-]{3,40}" autocomplete="off" placeholder="例如 teacher_li"></label><label>初始登录密码<input id="new-admin-password" type="password" required minlength="12" maxlength="128" autocomplete="new-password" placeholder="至少12个字符"></label><button type="submit" class="primary">创建管理员</button></form></div>
+        <div id="account-list" class="batch-list"></div>
+      </section>
+    </main>
+  </div>
+  <dialog id="record-dialog"><div class="dialog-head"><div><p class="eyebrow">报销详情</p><h2 id="detail-title"></h2></div><button class="icon-button" id="close-record" aria-label="关闭详情">×</button></div><div id="detail-body" class="dialog-body"></div></dialog>
+  <dialog id="preview-dialog"><div class="dialog-head"><h2 id="preview-title">材料预览</h2><button class="icon-button" id="close-preview" aria-label="关闭预览">×</button></div><div id="preview-body" class="preview-body"></div><div class="preview-footer"><button id="download-preview" class="primary">下载原文件</button></div></dialog>
+  <dialog id="account-dialog"><div class="dialog-head"><h2 id="account-dialog-title">修改管理员</h2><button class="icon-button" id="close-account" aria-label="关闭">×</button></div><form id="account-edit-form" class="dialog-body"><label>管理员名称<input id="edit-admin-name" required maxlength="40"></label><label id="reset-password-label" hidden>设置新密码（选填）<input id="edit-admin-password" type="password" minlength="12" maxlength="128" autocomplete="new-password" placeholder="留空保持原密码"></label><button class="primary" type="submit">保存</button></form></dialog>
+  <div id="toast" role="status" class="toast" hidden></div>
+  <script src="../config.js" defer></script>
+  <script src="../vendor/jszip.min.js" defer></script>
+  <script src="../export.js" defer></script>
+  <script src="../vault.js" defer></script><script src="../client.js" defer></script><script src="../browser.js" defer></script><script src="app.js" defer></script>
+<dialog id="archive-panel"><div class="dialog-head"><h2>加密备份</h2><button class="icon-button" id="backup-close">×</button></div><div class="dialog-body"><p>备份当前筛选的汇总表和附件。建议按月操作。保存好独立口令，遗失无法找回。</p>
+<label>备份口令<input id="backup-password" type="password" autocomplete="off" placeholder="至少14位"></label>
+<label>确认口令<input id="backup-confirm" type="password" autocomplete="off"></label>
+<button id="backup-make" class="primary">下载加密备份</button><hr>
+<label>解密已有备份<input id="backup-file" type="file" accept=".bxv1"></label>
+<p>只需在上方填写原口令。解密后下载明文 ZIP，不会写回系统。</p><button id="backup-read" class="secondary">解密到本机</button><p role="status" id="backup-status"></p></div></dialog>
+<script defer src="../archive.js"></script></body>
+</html>
